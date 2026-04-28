@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenSan Cars - Job Orders</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .sidebar { background-color: #ffffff; border-right: 2px solid #cbd5e1; width: 16rem; flex-shrink: 0; min-height: 100vh; display: flex; flex-direction: column; }
+        .sidebar-item { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.8125rem; font-weight: 600; transition: all 0.2s; color: #64748b; text-decoration: none; border: 1px solid transparent; }
+        .sidebar-item:hover { background-color: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+        .sidebar-item.active { background-color: #f1f5f9; color: #0f172a; border-color: #cbd5e1; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+        .nav-header { height: 4.5rem; display: flex; align-items: center; border-bottom: 2px solid #cbd5e1; padding: 0 1.5rem; }
+        .card { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.15); backdrop-filter: blur(12px); }
+        .input-label { display: block; font-size: 0.70rem; font-weight: 800; color: #475569; margin-bottom: 0.375rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .input-base { width: 100%; padding: 0.625rem 0.875rem; font-size: 0.875rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; transition: all 0.2s; }
+        .input-base:focus { outline: none; border-color: #0f172a; box-shadow: 0 0 0 3px #f1f5f9; }
+        .badge { display: inline-flex; align-items: center; font-size: 9px; font-weight: 800; padding: 0.25rem 0.75rem; border-radius: 9999px; text-transform: uppercase; border-width: 1.5px; }
+        
+        /* Modal Constraint */
+        .modal-content { background-color: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 1.25rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); width: 100%; max-width: 56rem; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+        .view-modal-content { max-width: 64rem; background-color: #ffffff; }
+        
+        /* Tabs Styles */
+        .tab-btn { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 1rem 1.25rem; border-bottom: 2px solid transparent; color: #94a3b8; transition: all 0.2s ease; position: relative; background: none; border: none; white-space: nowrap; }
+        .tab-btn:hover { color: #64748b; }
+        .tab-btn.active { color: #0f172a; border-bottom-color: #ef4444; }
+        .tab-btn.disabled { color: #cbd5e1; text-decoration: line-through; cursor: not-allowed; }
+        .tab-btn.disabled:hover { color: #cbd5e1; }
+        
+        /* History Timeline Styles */
+        .history-item { position: relative; padding-left: 2rem; padding-bottom: 2.5rem; border-left: 1.5px solid #f1f5f9; }
+        .history-item:last-child { border-left-color: transparent; }
+        .history-dot { position: absolute; left: -5.5px; top: 0; width: 10px; height: 10px; border-radius: 9999px; background-color: #e2e8f0; border: 2px solid #fff; }
+        .history-dot.active { background-color: #18181b; box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.05); }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-[#18181b] flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="nav-header flex items-center"><span class="font-bold tracking-tighter text-base uppercase text-[#ef4444]">GenSan Cars</span></div>
+        <div class="flex-1 px-4 py-6 space-y-6">
+            <!-- Operations Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Operations</p>
+                <div class="space-y-1">
+                    <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+                    <a href="joborder.html" class="sidebar-item active">Job Orders</a>
+                    <a href="inventory.html" class="sidebar-item">Inventory</a>
+                </div>
+            </div>
+            <!-- Records Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Records</p>
+                <div class="space-y-1">
+                    <a href="logs.html" class="sidebar-item">Logs</a>
+                    <a href="clientdetails.html" class="sidebar-item">Client Details</a>
+                </div>
+            </div>
+            <!-- Finance Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Finance</p>
+                <div class="space-y-1">
+                    <a href="billing.html" class="sidebar-item">Billing</a>
+                </div>
+            </div>
+        </div>
+        <div class="p-6 border-t-2 border-slate-200 bg-slate-50/50">
+            <div class="flex items-center gap-3 mb-4 p-2 border-2 border-slate-200 rounded-xl bg-white shadow-sm">
+                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border-2 border-slate-200">JD</div>
+                <div class="flex-1 text-xs"><p class="font-bold text-slate-900">John Doe</p><p class="text-slate-500 font-medium tracking-tight">System Admin</p></div>
+            </div>
+            <button onclick="openLogoutModal()" class="sidebar-item w-full text-red-600 border-red-200 bg-red-50 hover:bg-red-100 hover:border-red-300 text-left">Logout</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-16 flex items-center px-8 bg-white border-b-2 border-cbd5e1 shrink-0">
+            <h1 class="text-xs font-bold tracking-widest uppercase opacity-40">Workshop flow Control</h1>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 bg-[#fafafa] space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="statsContainer">
+                <div class="card"><p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Pending</p><p id="countPending" class="text-2xl font-black">00</p></div>
+                <div class="card"><p class="text-[10px] text-yellow-600 font-bold uppercase tracking-widest mb-1">In Progress</p><p id="countProgress" class="text-2xl font-black">00</p></div>
+                <div class="card"><p class="text-[10px] text-blue-600 font-bold uppercase tracking-widest mb-1">Billing</p><p id="countBilling" class="text-2xl font-black">00</p></div>
+                <div class="card"><p class="text-[10px] text-green-600 font-bold uppercase tracking-widest mb-1">For Releasing</p><p id="countCompleted" class="text-2xl font-black">00</p></div>
+            </div>
+
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Job Orders</h2>
+                <button onclick="openJoModal()" class="bg-[#ef4444] text-white text-xs font-black px-5 py-2.5 rounded-md hover:bg-red-700 transition-all shadow-md">Create Job Order</button>
+            </div>
+
+            <!-- Status Filters -->
+            <div class="flex gap-2 mb-6 flex-wrap">
+                <button onclick="filterJobsByStatus('all')" class="statusFilterBtn active px-4 py-2 text-xs font-bold rounded-lg border-2 border-slate-200 bg-slate-900 text-white uppercase transition-all" data-status="all">All <span id="countAll">(0)</span></button>
+                <button onclick="filterJobsByStatus('Pending')" class="statusFilterBtn px-4 py-2 text-xs font-bold rounded-lg border-2 border-gray-300 text-gray-600 uppercase transition-all" data-status="Pending">Pending <span id="countFilterPending">(0)</span></button>
+                <button onclick="filterJobsByStatus('In Progress')" class="statusFilterBtn px-4 py-2 text-xs font-bold rounded-lg border-2 border-yellow-300 text-yellow-600 uppercase transition-all" data-status="In Progress">In Progress <span id="countFilterProgress">(0)</span></button>
+                <button onclick="filterJobsByStatus('Billing')" class="statusFilterBtn px-4 py-2 text-xs font-bold rounded-lg border-2 border-blue-300 text-blue-600 uppercase transition-all" data-status="Billing">Billing <span id="countFilterBilling">(0)</span></button>
+                <button onclick="filterJobsByStatus('For Releasing')" class="statusFilterBtn px-4 py-2 text-xs font-bold rounded-lg border-2 border-green-300 text-green-600 uppercase transition-all" data-status="For Releasing">For Releasing <span id="countFilterCompleted">(0)</span></button>
+            </div>
+
+            <!-- Jobs Table -->
+            <div class="card p-0 overflow-hidden shadow-sm border-slate-300">
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="bg-slate-50 border-b-2 border-slate-200 text-[10px] uppercase font-bold text-slate-500"><th class="px-6 py-4">JO Number</th><th class="px-6 py-4">Time Stamp</th><th class="px-6 py-4">Client Name</th><th class="px-6 py-4">Status</th><th class="px-6 py-4 text-right pr-6"></th></tr></thead>
+                    <tbody id="jobOrderList" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- INTAKE MODAL -->
+    <div id="joModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <form id="joForm" onsubmit="event.preventDefault(); submitJobOrder();" class="modal-content max-w-4xl border-slate-300">
+            <div class="p-6 border-b flex justify-between items-center bg-white shrink-0"><h2 class="text-sm font-bold uppercase text-red-600">Create Job Order Modal</h2><button type="button" onclick="closeJoModal()" class="text-gray-400 focus:outline-none"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+            <div class="p-8 space-y-12 overflow-y-auto">
+                <!-- Client Profile -->
+                <div class="space-y-4 text-sm">
+                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest border-l-2 border-red-600 pl-3">Client Profile</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="input-label">Client Name</label>
+                            <input id="f_name" type="text" class="input-base" placeholder="ex: Juan Dela Cruz" required>
+                        </div>
+                        <div>
+                            <label class="input-label">Gender</label>
+                            <select id="f_gender" class="input-base" required>
+                                <option value="">Select...</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="input-label">Contact</label>
+                            <input id="f_phone" type="text" class="input-base" placeholder="ex: 0917-..." required>
+                        </div>
+                        <div>
+                            <label class="input-label">Address</label>
+                            <input id="f_address" type="text" class="input-base" placeholder="City Address" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle Details -->
+                <div class="space-y-4 text-sm">
+                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest border-l-2 border-red-600 pl-3">Vehicle</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="input-label">Brand</label>
+                            <input id="f_brand" type="text" class="input-base" placeholder="Toyota" required>
+                        </div>
+                        <div>
+                            <label class="input-label">Car Name</label>
+                            <input id="f_vname" type="text" class="input-base" placeholder="Vios" required>
+                        </div>
+                        <div>
+                            <label class="input-label">Plate</label>
+                            <input id="f_plate" type="text" class="input-base" placeholder="ABC 123" required>
+                        </div>
+                        <div>
+                            <label class="input-label">Fuel</label>
+                            <select id="f_fuel" class="input-base" required>
+                                <option value="">Select...</option>
+                                <option>Gasoline</option>
+                                <option>Diesel</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="input-label">Transmission</label>
+                            <select id="f_trans" class="input-base" required>
+                                <option value="">Select...</option>
+                                <option>Auto</option>
+                                <option>Manual</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="input-label">Category</label>
+                            <select id="f_cat" class="input-base" required>
+                                <option value="">Select...</option>
+                                <option>PMS</option>
+                                <option>Repair</option>
+                                <option>Engine Work</option>
+                                <option>Suspension</option>
+                                <option>Electrical</option>
+                                <option>Diagnostics</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Services Request -->
+                <div>
+                    <label class="input-label">Services Request (Ask Client)</label>
+                    <textarea id="f_request" rows="4" class="input-base resize-none" placeholder="What service or repair does the client need? Describe the issues or maintenance required..." required></textarea>
+                </div>
+            </div>
+            <div class="p-6 border-t bg-gray-50 flex justify-end gap-3"><button type="button" onclick="closeJoModal()" class="px-6 py-2 text-xs font-bold border rounded uppercase">Discard</button><button type="submit" class="px-8 py-2 text-xs font-black bg-[#18181b] text-white rounded uppercase">Confirm</button></div>
+        </form>
+    </div>
+
+    <!-- VIEW DETAILS MODAL -->
+    <div id="viewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="modal-content view-modal-content">
+            <!-- Header -->
+            <div class="border-b border-slate-200 px-6 py-4 flex items-center justify-between bg-white shrink-0">
+                <h2 class="text-lg font-bold text-slate-900">Job Order Details</h2>
+                <button onclick="closeViewModal()" class="text-slate-400 hover:text-slate-600 transition-colors" aria-label="Close modal"><svg class="w-5 h-5" stroke="currentColor" fill="none" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+            </div>
+
+            <!-- Quick Info Bar -->
+            <div class="bg-slate-50 border-b border-slate-200 px-6 py-3 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-6">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase">Job Reference</p>
+                        <p id="v_jo_id" class="text-base font-bold text-slate-900 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase">Status</p>
+                        <select id="viewStatus" onchange="updateStatusAndShowParts()" class="mt-1 px-3 py-1.5 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-red-600">
+                            <option>Pending</option><option>In Progress</option><option>Billing</option><option>For Releasing</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation (Parts Procurement only shows when In Progress) -->
+            <div id="tabNavigation" class="border-b border-slate-200 px-6 shrink-0 overflow-x-auto bg-white hidden">
+                <div class="flex">
+                    <button onclick="switchTab('details')" id="tabBtnDetails" class="tab-btn active">Service Details</button>
+                    <button onclick="switchTab('parts')" id="tabBtnParts" class="tab-btn">Parts Procurement</button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 bg-white">
+                <!-- TAB 1: SERVICE DETAILS -->
+                <div id="tabContentDetails" class="space-y-6">
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        <div class="border border-slate-200 bg-slate-50 p-5 rounded-lg">
+                            <h3 class="text-sm font-bold text-slate-900 mb-4">Customer Information</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Full Name</p>
+                                    <p id="v_name_gender" class="text-sm text-slate-900 font-medium"></p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Mobile No.</p>
+                                    <p id="v_contact_p" class="text-sm text-slate-700 font-medium"></p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Service Address</p>
+                                    <p id="v_address" class="text-sm text-slate-600 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 bg-slate-50 p-5 rounded-lg">
+                            <h3 class="text-sm font-bold text-slate-900 mb-4">Vehicle Information</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Model Name</p>
+                                    <p id="v_unit" class="text-sm text-slate-900 font-medium uppercase"></p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Plate No.</p>
+                                        <p id="v_plate" class="text-sm text-slate-700 font-medium"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Fuel / Trans</p>
+                                        <p id="v_specs_ft" class="text-sm text-slate-700 font-medium uppercase"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 bg-slate-50 p-5 rounded-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-900">Service Request</h3>
+                            <span id="v_cat" class="inline-block px-2.5 py-1 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded"></span>
+                        </div>
+                        <p id="v_request" class="text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PARTS PROCUREMENT (Only shown when In Progress) -->
+                <div id="tabContentParts" class="hidden space-y-4">
+                    <div class="bg-slate-50 border border-slate-200 p-5 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Parts Inventory</h3>
+                                <p class="text-xs text-slate-500 mt-1">Manage parts allocated for this job</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Total</p>
+                                <p id="partsTotalDisplay" class="text-lg font-bold text-slate-900">₱ 0.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Part Form -->
+                    <div id="addPartForm" class="border border-slate-200 bg-white p-5 rounded-lg space-y-4">
+                        <h4 class="text-sm font-bold text-slate-900">Add New Part</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div>
+                                <label class="input-label">Select Item from Inventory</label>
+                                <select id="p_item_select" class="input-base" onchange="populatePartPrice()">
+                                    <option value="">-- Choose Item --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="input-label">Unit Price (₱)</label>
+                                <input id="p_item_price" type="number" class="input-base" readonly style="background-color: #f1f5f9;">
+                            </div>
+                            <div>
+                                <label class="input-label">Quantity</label>
+                                <input id="p_item_qty" type="number" class="input-base" value="1" min="1">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button" onclick="showAddPartConfirmModal()" class="w-full h-[38px] bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700 transition-all">Add Part</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parts List -->
+                    <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                                    <th class="px-4 py-3">Item Name</th>
+                                    <th class="px-4 py-3">Qty</th>
+                                    <th class="px-4 py-3">Unit Cost</th>
+                                    <th class="px-4 py-3">Added</th>
+                                    <th class="px-4 py-3 text-right">Subtotal</th>
+                                    <th class="px-4 py-3 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="v_parts_list" class="divide-y divide-slate-100">
+                                <!-- Parts rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <!-- Footer -->
+            <div id="viewFooter" class="border-t border-slate-200 bg-white px-6 py-4 flex justify-end shrink-0">
+                <button id="btnSaveStatus" onclick="saveJoStatus()" class="px-6 py-2.5 bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700 transition-all">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals (Success, Update, Logout) -->
+    <div id="statusUpdateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-8 shadow-2xl animate-in zoom-in duration-300">
+            <div class="flex items-start gap-4 mb-6">
+                <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center border border-emerald-100 shrink-0">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-600 mb-1">Workflow Status</p>
+                    <h3 class="text-xl font-black text-slate-900 leading-tight">Status Updated</h3>
+                    <p class="text-xs text-slate-500 mt-1">Job order moved to the next workflow stage.</p>
+                </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6">
+                <p id="statusMsg" class="text-sm font-black text-slate-900 uppercase tracking-tight mb-2"></p>
+                <p id="statusTime" class="text-[11px] text-slate-500 font-bold"></p>
+            </div>
+            <button onclick="document.getElementById('statusUpdateModal').classList.add('hidden')" class="w-full py-3 text-[11px] font-black bg-slate-900 text-white rounded-xl uppercase tracking-widest hover:bg-black transition-all">Close</button>
+        </div>
+    </div>
+
+    <div id="successModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border rounded-3xl w-full max-w-sm p-10 text-center shadow-3xl">
+            <div class="w-16 h-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 border-2 border-green-100"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+            <h2 class="text-sm font-black uppercase text-slate-900 mb-6">Job Record Captured</h2>
+            <div class="bg-slate-50 rounded-2xl p-6 border mb-8"><p class="text-[9px] font-black text-slate-400 tracking-widest mb-1">Queue ID</p><p id="successId" class="text-2xl font-black text-red-600 tracking-tighter"></p></div>
+            <button onclick="confirmSuccess()" class="w-full py-4 text-[10px] font-black bg-black text-white rounded-xl uppercase tracking-widest shadow-2xl">Update Workshop</button>
+        </div>
+    </div>
+
+    <div id="logoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4"><div class="bg-white border border-slate-200 rounded-xl w-full max-w-sm p-8 text-center shadow-2xl tracking-tighter"><h2 class="text-base font-bold uppercase mb-8">Confirm Logout?</h2><div class="flex flex-col gap-2"><button onclick="closeLogoutModal()" class="py-3 text-xs font-bold border rounded uppercase hover:bg-slate-50">Cancel</button><button onclick="window.location.href='index.html'" class="py-3 text-xs font-bold bg-[#18181b] text-white rounded uppercase">Logout</button><button onclick="clearAllJobData()" class="py-3 text-xs font-bold bg-red-600 text-white rounded uppercase hover:bg-red-700">Clear All Data</button></div></div></div>
+
+    <!-- CONFIRM ADD PART MODAL -->
+    <div id="confirmAddPartModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border border-slate-200 rounded-xl w-full max-w-sm p-8 text-center shadow-2xl">
+            <h2 class="text-lg font-bold text-slate-900 mb-4">Confirm Part Addition</h2>
+            <div class="bg-slate-50 rounded-lg p-4 mb-6 text-left">
+                <p class="text-xs font-semibold text-slate-400 uppercase mb-2">Item Details</p>
+                <p class="text-sm font-bold text-slate-900 mb-3" id="confirmPartName"></p>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-semibold">Qty</p>
+                        <p class="text-base font-black text-slate-900" id="confirmPartQty"></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-semibold">Unit Price</p>
+                        <p class="text-base font-black text-slate-900" id="confirmPartPrice"></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-semibold">Total</p>
+                        <p class="text-base font-black text-red-600" id="confirmPartTotal"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeAddPartConfirmModal()" class="flex-1 py-3 text-xs font-bold border border-slate-300 rounded uppercase hover:bg-slate-50">Cancel</button>
+                <button onclick="confirmAddPart()" class="flex-1 py-3 text-xs font-bold bg-red-600 text-white rounded uppercase hover:bg-red-700">Confirm Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VOID PART QTY MODAL -->
+    <div id="voidPartModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border border-slate-200 rounded-xl w-full max-w-sm p-8 shadow-2xl">
+            <h2 class="text-base font-black uppercase text-slate-900 mb-5">Void Part Quantity</h2>
+            <div class="space-y-4 mb-6">
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                    <p class="text-[10px] font-black text-slate-500 uppercase mb-1">Selected Item</p>
+                    <p id="voidPartName" class="text-sm font-bold text-slate-900 uppercase"></p>
+                    <p class="text-[11px] text-slate-500 mt-1">Available Qty: <span id="voidPartAvailable" class="font-black text-slate-700"></span></p>
+                </div>
+                <div>
+                    <label class="input-label">Quantity to Void</label>
+                    <input id="voidPartQty" type="number" min="1" class="input-base" placeholder="Enter quantity">
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeVoidPartModal()" class="flex-1 py-2.5 text-xs font-bold border border-slate-300 rounded uppercase hover:bg-slate-50">Cancel</button>
+                <button onclick="showVoidConfirmModal()" class="flex-1 py-2.5 text-xs font-bold bg-red-600 text-white rounded uppercase hover:bg-red-700">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VOID PART CONFIRM MODAL -->
+    <div id="confirmVoidPartModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border border-slate-200 rounded-xl w-full max-w-sm p-8 text-center shadow-2xl">
+            <h2 class="text-lg font-bold text-slate-900 mb-4">Confirm Void</h2>
+            <div class="bg-slate-50 rounded-lg p-4 mb-6 text-left">
+                <p class="text-xs font-semibold text-slate-400 uppercase mb-2">Void Details</p>
+                <p id="confirmVoidPartName" class="text-sm font-bold text-slate-900 mb-2"></p>
+                <p class="text-xs text-slate-600">Quantity: <span id="confirmVoidPartQty" class="font-black text-slate-800"></span></p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeVoidConfirmModal()" class="flex-1 py-3 text-xs font-bold border border-slate-300 rounded uppercase hover:bg-slate-50">Cancel</button>
+                <button onclick="confirmVoidPart()" class="flex-1 py-3 text-xs font-bold bg-red-600 text-white rounded uppercase hover:bg-red-700">Confirm Void</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let curId = null;
+        let selectedVoidPartIndex = null;
+        let selectedVoidQty = 0;
+        window.onload = () => { renderTable(); updateStats(); };
+        function getJobs() { return JSON.parse(localStorage.getItem('gensan_jobs')) || []; }
+        function saveJobs(jobs) { localStorage.setItem('gensan_jobs', JSON.stringify(jobs)); }
+        
+        function clearAllJobData() {
+            if (confirm('Are you sure you want to delete ALL job orders? This cannot be undone.')) {
+                localStorage.removeItem('gensan_jobs');
+                renderTable();
+                updateStats();
+                alert('All job orders have been cleared!');
+            }
+        }
+
+        let currentStatusFilter = 'all';
+
+        function filterJobsByStatus(status) {
+            currentStatusFilter = status;
+            
+            // Update button styles
+            document.querySelectorAll('.statusFilterBtn').forEach(btn => {
+                if (btn.getAttribute('data-status') === status) {
+                    btn.classList.add('active', 'bg-slate-900', 'text-white', 'border-slate-900');
+                    btn.classList.remove('border-gray-300', 'text-gray-600', 'border-yellow-300', 'text-yellow-600', 'border-blue-300', 'text-blue-600', 'border-green-300', 'text-green-600');
+                } else {
+                    btn.classList.remove('active', 'bg-slate-900', 'text-white', 'border-slate-900');
+                    if (btn.getAttribute('data-status') === 'Pending') {
+                        btn.classList.add('border-gray-300', 'text-gray-600');
+                    } else if (btn.getAttribute('data-status') === 'In Progress') {
+                        btn.classList.add('border-yellow-300', 'text-yellow-600');
+                    } else if (btn.getAttribute('data-status') === 'Billing') {
+                        btn.classList.add('border-blue-300', 'text-blue-600');
+                    } else if (btn.getAttribute('data-status') === 'For Releasing') {
+                        btn.classList.add('border-green-300', 'text-green-600');
+                    }
+                }
+            });
+            
+            renderTable();
+        }
+
+        function formatTimestamp(ts) {
+            const date = new Date(ts);
+            const dateStr = date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+            const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return `${dateStr} ${timeStr}`;
+        }
+
+        function renderTable() {
+            const jobs = getJobs();
+            const tbody = document.getElementById('jobOrderList');
+            tbody.innerHTML = '';
+            
+            let filteredJobs = jobs.sort((a, b) => b.timestamp - a.timestamp);
+            if (currentStatusFilter !== 'all') {
+                filteredJobs = filteredJobs.filter(j => j.status === currentStatusFilter);
+            }
+            
+            if (filteredJobs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-12 text-center text-gray-400 italic text-xs">No jobs found</td></tr>`;
+                return;
+            }
+            
+            filteredJobs.forEach(j => {
+                const r = document.createElement('tr');
+                r.id = 'row_' + j.id;
+                r.className = "hover:bg-slate-50 transition-colors";
+                r.innerHTML = `<td class="px-6 py-4 font-bold text-xs text-red-600 uppercase">${j.id}</td><td class="px-6 py-4 text-[10px] text-gray-600 font-medium">${formatTimestamp(j.timestamp)}</td><td class="px-6 py-4 font-bold uppercase text-[11px]">${j.name}</td><td class="px-6 py-4"><span class="badge ${getBadgeClass(j.status)} uppercase italic">${j.status}</span></td><td class="px-6 py-4 text-right pr-6"><button onclick="openViewModal('${j.id}')" class="text-xs font-bold text-red-600 hover:underline">View Details</button></td>`;
+                tbody.appendChild(r);
+            });
+        }
+
+        function getBadgeClass(s) {
+            if(s==='In Progress') return "bg-yellow-50 text-yellow-700 border-yellow-200";
+            if(s==='Billing') return "bg-blue-50 text-blue-700 border-blue-200";
+            if(s==='For Releasing') return "bg-green-50 text-green-700 border-green-200";
+            if(s==='Complete') return "bg-emerald-50 text-emerald-700 border-emerald-200";
+            return "bg-gray-50 text-gray-800 border-gray-100";
+        }
+
+        function updateStats() {
+            const jobs = getJobs();
+            const pending = jobs.filter(j=>j.status==='Pending').length;
+            const progress = jobs.filter(j=>j.status==='In Progress').length;
+            const billing = jobs.filter(j=>j.status==='Billing').length;
+            const completed = jobs.filter(j=>j.status==='For Releasing').length;
+            const total = jobs.length;
+            
+            // Update stat cards
+            document.getElementById('countPending').innerText = pending.toString().padStart(2,'0');
+            document.getElementById('countProgress').innerText = progress.toString().padStart(2,'0');
+            document.getElementById('countBilling').innerText = billing.toString().padStart(2,'0');
+            document.getElementById('countCompleted').innerText = completed.toString().padStart(2,'0');
+            
+            // Update filter button counts
+            document.getElementById('countAll').innerText = `(${total})`;
+            document.getElementById('countFilterPending').innerText = `(${pending})`;
+            document.getElementById('countFilterProgress').innerText = `(${progress})`;
+            document.getElementById('countFilterBilling').innerText = `(${billing})`;
+            document.getElementById('countFilterCompleted').innerText = `(${completed})`;
+        }
+
+        function switchTab(tab) {
+            const tabContents = { 'details': 'tabContentDetails', 'parts': 'tabContentParts' };
+            const tabBtns = { 'details': 'tabBtnDetails', 'parts': 'tabBtnParts' };
+            const savedStatus = getCurrentSavedStatus();
+
+            // Parts procurement is strictly accessible only when saved status is In Progress.
+            if(tab === 'parts' && savedStatus !== 'In Progress') {
+                return;
+            }
+            
+            // Hide all tabs
+            Object.values(tabContents).forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            
+            // Deactivate all buttons
+            Object.values(tabBtns).forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            
+            // Show selected tab
+            if(tabContents[tab]) {
+                document.getElementById(tabContents[tab]).classList.remove('hidden');
+                document.getElementById(tabBtns[tab]).classList.add('active');
+            }
+            
+            // Show footer only on details tab
+            const footer = document.getElementById('viewFooter');
+            const d = getJobs().find(j => j.id === curId);
+            if(tab === 'details') {
+                footer.classList.toggle('hidden', d && d.status === 'Complete');
+            } else if(tab === 'parts') {
+                footer.classList.add('hidden');
+                renderParts();
+            }
+        }
+
+        function renderParts() {
+            const jobs = getJobs();
+            const d = jobs.find(j => j.id === curId);
+            if(!d) return;
+            
+            const list = document.getElementById('v_parts_list');
+            const totalDisplay = document.getElementById('partsTotalDisplay');
+            
+            list.innerHTML = '';
+            let total = 0;
+
+            loadPartDropdown();
+
+            if(!d.parts || d.parts.length === 0) {
+                list.innerHTML = `<tr><td colspan="6" class="px-4 py-12 text-center text-slate-400 italic text-xs">No parts allocated yet.</td></tr>`;
+                totalDisplay.innerText = `₱ 0.00`;
+                return;
+            }
+
+            d.parts.forEach((p, idx) => {
+                const sub = (p.price || 0) * (p.qty || 1);
+                const addedTime = formatPartTimestamp(p.ts);
+                total += sub;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-medium text-slate-900 text-xs uppercase">${p.name}</td>
+                    <td class="px-4 py-3 font-medium text-slate-500 text-xs">${p.qty || 1}x</td>
+                    <td class="px-4 py-3 font-medium text-slate-500 text-xs">₱ ${p.price.toLocaleString()}</td>
+                    <td class="px-4 py-3 font-medium text-slate-500 text-[11px]">${addedTime}</td>
+                    <td class="px-4 py-3 text-right font-bold text-slate-900 text-xs">₱ ${sub.toLocaleString()}</td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex items-center justify-center gap-3">
+                            <button onclick="copyPartEntry(${idx})" class="text-xs font-bold text-slate-600 hover:underline">Copy</button>
+                            <button onclick="showRemovePartModal(${idx})" class="text-xs font-bold text-red-600 hover:underline">Void</button>
+                        </div>
+                    </td>
+                `;
+                list.appendChild(tr);
+            });
+            totalDisplay.innerText = `₱ ${total.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+        }
+
+        function formatPartTimestamp(ts) {
+            if(!ts) return '--';
+            const date = new Date(ts);
+            const dateStr = date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+            const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return `${dateStr} ${timeStr}`;
+        }
+
+        function copyPartEntry(partIdx) {
+            const jobs = getJobs();
+            const j = jobs.find(x => x.id === curId);
+            if(!j || !j.parts || !j.parts[partIdx]) return;
+
+            const p = j.parts[partIdx];
+            const subtotal = (p.price || 0) * (p.qty || 1);
+            const stamp = formatPartTimestamp(p.ts);
+            const payload = `Job: ${j.id}\nPart: ${p.name}\nQty: ${p.qty || 1}\nUnit Cost: ₱ ${Number(p.price || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}\nSubtotal: ₱ ${subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}\nAdded: ${stamp}`;
+
+            if(navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(payload).then(() => {
+                    alert('Part entry copied to clipboard.');
+                }).catch(() => {
+                    fallbackCopyText(payload);
+                });
+                return;
+            }
+            fallbackCopyText(payload);
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            alert('Part entry copied to clipboard.');
+        }
+
+        function getInventory() { return JSON.parse(localStorage.getItem('gensan_inventory')) || []; }
+
+        function loadPartDropdown() {
+            const inventory = getInventory();
+            const select = document.getElementById('p_item_select');
+            select.innerHTML = '<option value="">-- Choose Item --</option>';
+            inventory.forEach((item, idx) => {
+                const option = document.createElement('option');
+                option.value = idx;
+                option.textContent = `${item.name} (₱${item.price})`;
+                select.appendChild(option);
+            });
+        }
+
+        function populatePartPrice() {
+            const inventory = getInventory();
+            const select = document.getElementById('p_item_select');
+            const priceField = document.getElementById('p_item_price');
+            const idx = parseInt(select.value);
+            if(idx >= 0 && inventory[idx]) {
+                priceField.value = inventory[idx].price;
+            } else {
+                priceField.value = '';
+            }
+        }
+
+        function showAddPartConfirmModal() {
+            const inventory = getInventory();
+            const select = document.getElementById('p_item_select');
+            const idx = parseInt(select.value);
+            const qty = parseInt(document.getElementById('p_item_qty').value) || 1;
+
+            if(idx < 0 || !inventory[idx]) { alert("Please select a valid part from inventory."); return; }
+
+            const item = inventory[idx];
+            const subtotal = item.price * qty;
+
+            // Populate confirm modal
+            document.getElementById('confirmPartName').innerText = item.name;
+            document.getElementById('confirmPartQty').innerText = qty;
+            document.getElementById('confirmPartPrice').innerText = `₱ ${item.price.toLocaleString()}`;
+            document.getElementById('confirmPartTotal').innerText = `₱ ${subtotal.toLocaleString()}`;
+
+            // Show modal
+            document.getElementById('confirmAddPartModal').classList.remove('hidden');
+        }
+
+        function closeAddPartConfirmModal() {
+            document.getElementById('confirmAddPartModal').classList.add('hidden');
+        }
+
+        function confirmAddPart() {
+            const inventory = getInventory();
+            const select = document.getElementById('p_item_select');
+            const idx = parseInt(select.value);
+            const qty = parseInt(document.getElementById('p_item_qty').value) || 1;
+
+            if(idx < 0 || !inventory[idx]) { return; }
+
+            let jobs = getJobs();
+            let jidx = jobs.findIndex(j => j.id === curId);
+            const job = jobs[jidx];
+            
+            // Only allow adding parts when status is "In Progress"
+            if(job.status !== 'In Progress') {
+                alert('Parts can only be added when the job status is "In Progress".');
+                return;
+            }
+
+            const item = inventory[idx];
+            if(jidx !== -1) {
+                if((item.stock || 0) < qty) {
+                    alert(`Not enough stock for ${item.name}. Available: ${item.stock || 0}`);
+                    return;
+                }
+
+                if(!jobs[jidx].parts) jobs[jidx].parts = [];
+                jobs[jidx].parts.push({ name: item.name, price: item.price, qty, ts: Date.now() });
+
+                const beforeStock = item.stock || 0;
+                inventory[idx].stock = beforeStock - qty;
+                localStorage.setItem('gensan_inventory', JSON.stringify(inventory));
+
+                const now = new Date();
+                const d = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+                const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                const inventoryLogs = getInventoryLogs();
+                inventoryLogs.push({
+                    type: 'Stock Out',
+                    timestamp: now.getTime(),
+                    date: d,
+                    time: t,
+                    itemName: item.name,
+                    qty: qty,
+                    unitPrice: item.price || 0,
+                    beforeStock: beforeStock,
+                    afterStock: inventory[idx].stock,
+                    jobId: jobs[jidx].id,
+                    clientName: jobs[jidx].name
+                });
+                saveInventoryLogs(inventoryLogs);
+
+                // Also add to history
+                if(!jobs[jidx].history) jobs[jidx].history = [];
+                jobs[jidx].history.push({ event: `Part Added: ${qty}x ${item.name}`, status: jobs[jidx].status, date: d, time: t, ts: now.getTime() });
+
+                saveJobs(jobs);
+                select.value = '';
+                document.getElementById('p_item_price').value = '';
+                document.getElementById('p_item_qty').value = '1';
+                closeAddPartConfirmModal();
+                renderParts();
+            }
+        }
+
+        function showRemovePartModal(partIdx) {
+            const jobs = getJobs();
+            const j = jobs.find(x => x.id === curId);
+            if(!j || !j.parts || !j.parts[partIdx]) return;
+            const p = j.parts[partIdx];
+
+            selectedVoidPartIndex = partIdx;
+            selectedVoidQty = 0;
+            document.getElementById('voidPartName').innerText = p.name;
+            document.getElementById('voidPartAvailable').innerText = p.qty || 1;
+            document.getElementById('voidPartQty').value = '';
+            document.getElementById('voidPartQty').max = p.qty || 1;
+            document.getElementById('voidPartModal').classList.remove('hidden');
+        }
+
+        function closeVoidPartModal() {
+            document.getElementById('voidPartModal').classList.add('hidden');
+        }
+
+        function showVoidConfirmModal() {
+            const jobs = getJobs();
+            const j = jobs.find(x => x.id === curId);
+            if(selectedVoidPartIndex === null || !j || !j.parts || !j.parts[selectedVoidPartIndex]) return;
+            const p = j.parts[selectedVoidPartIndex];
+            const qty = parseInt(document.getElementById('voidPartQty').value);
+
+            if(!qty || qty < 1) {
+                alert('Please enter a valid quantity to void.');
+                return;
+            }
+            if(qty > (p.qty || 1)) {
+                alert(`Cannot void more than available quantity (${p.qty || 1}).`);
+                return;
+            }
+
+            selectedVoidQty = qty;
+            document.getElementById('confirmVoidPartName').innerText = p.name;
+            document.getElementById('confirmVoidPartQty').innerText = qty;
+            closeVoidPartModal();
+            document.getElementById('confirmVoidPartModal').classList.remove('hidden');
+        }
+
+        function closeVoidConfirmModal() {
+            document.getElementById('confirmVoidPartModal').classList.add('hidden');
+            selectedVoidQty = 0;
+        }
+
+        function confirmVoidPart() {
+            if(selectedVoidPartIndex === null || !selectedVoidQty) return;
+            document.getElementById('confirmVoidPartModal').classList.add('hidden');
+            removePart(selectedVoidPartIndex, selectedVoidQty);
+            selectedVoidPartIndex = null;
+            selectedVoidQty = 0;
+        }
+
+        function removePart(partIdx, voidQty) {
+            let jobs = getJobs();
+            let jidx = jobs.findIndex(j => j.id === curId);
+            
+            if(jidx !== -1 && jobs[jidx].parts && jobs[jidx].parts[partIdx]) {
+                const part = jobs[jidx].parts[partIdx];
+                const currentQty = part.qty || 1;
+                const qtyToVoid = Math.min(voidQty || currentQty, currentQty);
+                
+                // Add to history
+                const now = new Date();
+                const d = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+                const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if(!jobs[jidx].history) jobs[jidx].history = [];
+                jobs[jidx].history.push({ event: `Part Voided: ${qtyToVoid}x ${part.name}`, status: jobs[jidx].status, date: d, time: t, ts: now.getTime() });
+
+                const voidLogs = getVoidLogs();
+                voidLogs.push({
+                    timestamp: now.getTime(),
+                    date: d,
+                    time: t,
+                    jobId: jobs[jidx].id,
+                    clientName: jobs[jidx].name,
+                    itemName: part.name,
+                    qty: qtyToVoid,
+                    unitPrice: part.price || 0,
+                    note: 'Part allocation voided'
+                });
+                saveVoidLogs(voidLogs);
+                
+                // Return stock to inventory due to void
+                const inventory = getInventory();
+                const invIdx = inventory.findIndex(i => (i.name || '').toLowerCase() === (part.name || '').toLowerCase());
+                if(invIdx !== -1) {
+                    const beforeStock = inventory[invIdx].stock || 0;
+                    inventory[invIdx].stock = beforeStock + qtyToVoid;
+                    localStorage.setItem('gensan_inventory', JSON.stringify(inventory));
+
+                    const inventoryLogs = getInventoryLogs();
+                    inventoryLogs.push({
+                        type: 'Stock In',
+                        timestamp: now.getTime(),
+                        date: d,
+                        time: t,
+                        itemName: part.name,
+                        qty: qtyToVoid,
+                        unitPrice: part.price || 0,
+                        beforeStock: beforeStock,
+                        afterStock: inventory[invIdx].stock,
+                        jobId: jobs[jidx].id,
+                        clientName: jobs[jidx].name
+                    });
+                    saveInventoryLogs(inventoryLogs);
+                }
+
+                // Partial or full void
+                if(qtyToVoid >= currentQty) {
+                    jobs[jidx].parts.splice(partIdx, 1);
+                } else {
+                    jobs[jidx].parts[partIdx].qty = currentQty - qtyToVoid;
+                }
+                saveJobs(jobs);
+                renderParts();
+            }
+        }
+
+        function addPartToJob() {
+            const inventory = getInventory();
+            const select = document.getElementById('p_item_select');
+            const idx = parseInt(select.value);
+            const qty = parseInt(document.getElementById('p_item_qty').value) || 1;
+
+            if(idx < 0 || !inventory[idx]) { alert("Please select a valid part from inventory."); return; }
+
+            let jobs = getJobs();
+            let jidx = jobs.findIndex(j => j.id === curId);
+            const job = jobs[jidx];
+            
+            // Only allow adding parts when status is "In Progress"
+            if(job.status !== 'In Progress') {
+                alert('Parts can only be added when the job status is "In Progress".');
+                return;
+            }
+
+            const item = inventory[idx];
+            if(jidx !== -1) {
+                if(!jobs[jidx].parts) jobs[jidx].parts = [];
+                jobs[jidx].parts.push({ name: item.name, price: item.price, qty, ts: Date.now() });
+
+                // Also add to history
+                const now = new Date();
+                const d = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+                const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if(!jobs[jidx].history) jobs[jidx].history = [];
+                jobs[jidx].history.push({ event: `Part Added: ${qty}x ${item.name}`, status: jobs[jidx].status, date: d, time: t, ts: now.getTime() });
+
+                saveJobs(jobs);
+                select.value = '';
+                document.getElementById('p_item_price').value = '';
+                document.getElementById('p_item_qty').value = '1';
+                renderParts();
+            }
+        }
+
+        function renderHistory() {
+            const jobs = getJobs();
+            const d = jobs.find(j => j.id === curId);
+            const container = document.getElementById('historyTimeline');
+            container.innerHTML = '';
+            if(!d || !d.history) return;
+
+            d.history.sort((a,b) => b.ts - a.ts).forEach((h, idx) => {
+                const item = document.createElement('div');
+                item.className = "history-item";
+                item.innerHTML = `
+                    <div class="history-dot ${idx===0?'active':''}"></div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-[12px] font-black uppercase text-slate-800 tracking-tight">${h.event}</span>
+                            <span class="badge ${getBadgeClass(h.status)} !text-[10px] px-3 py-0.5">${h.status}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 font-bold tracking-tight">${h.date} | ${h.time}</p>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function openJoModal() { document.getElementById('joModal').classList.remove('hidden'); }
+        function closeJoModal() { document.getElementById('joModal').classList.add('hidden'); }
+        function closeViewModal() { document.getElementById('viewModal').classList.add('hidden'); }
+        function openLogoutModal() { document.getElementById('logoutModal').classList.remove('hidden'); }
+        function closeLogoutModal() { document.getElementById('logoutModal').classList.add('hidden'); }
+
+        const STATUS_FLOW = ['Pending', 'In Progress', 'Billing', 'For Releasing', 'Complete'];
+
+        function getCurrentSavedStatus() {
+            const j = getJobs().find(x => x.id === curId);
+            return j ? j.status : '';
+        }
+
+        function getAllowedStatusOptions(currentStatus) {
+            const idx = STATUS_FLOW.indexOf(currentStatus);
+            if(idx === -1) return ['Pending'];
+            if(currentStatus === 'Complete') return ['Complete'];
+            return [currentStatus, STATUS_FLOW[idx + 1]];
+        }
+
+        function renderStatusDropdownOptions(currentStatus) {
+            const drop = document.getElementById('viewStatus');
+            const options = getAllowedStatusOptions(currentStatus);
+            drop.innerHTML = '';
+            options.forEach(status => {
+                const option = document.createElement('option');
+                option.value = status;
+                option.textContent = status;
+                drop.appendChild(option);
+            });
+            drop.value = currentStatus;
+        }
+
+        function refreshPartsTabAccess() {
+            const savedStatus = getCurrentSavedStatus();
+            const tabNav = document.getElementById('tabNavigation');
+            const tabBtnParts = document.getElementById('tabBtnParts');
+
+            // Keep tabs visible for active workflow, but lock parts unless saved status is In Progress.
+            if(savedStatus === 'For Releasing' || savedStatus === 'Complete') {
+                tabNav.classList.add('hidden');
+            } else {
+                tabNav.classList.remove('hidden');
+            }
+
+            if(savedStatus === 'In Progress') {
+                tabBtnParts.classList.remove('disabled');
+                tabBtnParts.title = '';
+            } else {
+                tabBtnParts.classList.add('disabled');
+                tabBtnParts.title = 'Available only when status is saved as In Progress';
+            }
+        }
+
+        function openViewModal(jo) {
+            curId = jo;
+            let d = getJobs().find(j => j.id === jo);
+            if(!d) return;
+            switchTab('details');
+            document.getElementById('v_jo_id').innerText = d.id;
+            document.getElementById('v_name_gender').innerText = `${d.name} (${d.gender})`;
+            document.getElementById('v_contact_p').innerText = d.phone;
+            document.getElementById('v_address').innerText = d.address;
+            document.getElementById('v_unit').innerText = `${d.brand} ${d.vname}`;
+            document.getElementById('v_plate').innerText = d.plate;
+            document.getElementById('v_specs_ft').innerText = `${d.fuel} / ${d.trans}`;
+            document.getElementById('v_cat').innerText = d.category;
+            document.getElementById('v_request').innerText = `"${d.request}"`;
+            
+            const drop = document.getElementById('viewStatus');
+            const footer = document.getElementById('viewFooter');
+            renderStatusDropdownOptions(d.status);
+            refreshPartsTabAccess();
+            
+            if(d.status === 'Complete') {
+                drop.disabled = true;
+                footer.classList.add('hidden');
+            } else {
+                drop.disabled = false;
+                footer.classList.remove('hidden');
+            }
+            document.getElementById('viewModal').classList.remove('hidden');
+        }
+
+        function updateStatusAndShowParts() {
+            // Status dropdown is only a pending selection until Update Status is clicked.
+            // Keep parts access based on currently saved status.
+            refreshPartsTabAccess();
+            switchTab('details');
+        }
+
+        function getCompletedLogs() { return JSON.parse(localStorage.getItem('gensan_completed_logs')) || []; }
+        function saveCompletedLogs(logs) { localStorage.setItem('gensan_completed_logs', JSON.stringify(logs)); }
+        function getVoidLogs() { return JSON.parse(localStorage.getItem('gensan_void_logs')) || []; }
+        function saveVoidLogs(logs) { localStorage.setItem('gensan_void_logs', JSON.stringify(logs)); }
+        function getInventoryLogs() { return JSON.parse(localStorage.getItem('gensan_inventory_logs')) || []; }
+        function saveInventoryLogs(logs) { localStorage.setItem('gensan_inventory_logs', JSON.stringify(logs)); }
+
+        function saveJoStatus() {
+            let jobs = getJobs();
+            let idx = jobs.findIndex(j => j.id === curId);
+            if(idx !== -1) {
+                const cs = jobs[idx].status;
+                const ns = document.getElementById('viewStatus').value;
+                const allowed = getAllowedStatusOptions(cs);
+
+                // Guardrail against backwards/invalid status transitions.
+                if(!allowed.includes(ns)) {
+                    alert(`Invalid status transition. Allowed sequence is: ${allowed.join(' -> ')}`);
+                    return;
+                }
+
+                if(cs === ns) {
+                    closeViewModal();
+                    return;
+                }
+
+                const now = new Date();
+                const d = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+                const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if(!jobs[idx].history) jobs[idx].history = [];
+                jobs[idx].history.push({ event: "Status Updated", status: ns, date: d, time: t, ts: now.getTime() });
+                jobs[idx].status = ns; 
+
+                if(ns === 'Complete') {
+                    const completedLogs = getCompletedLogs();
+                    const partsBreakdown = (jobs[idx].parts || []).map(p => ({
+                        name: p.name || '-',
+                        qty: p.qty || 1,
+                        unitPrice: p.price || 0,
+                        subtotal: (p.price || 0) * (p.qty || 1),
+                        timestamp: p.ts || null
+                    }));
+                    completedLogs.push({
+                        jobId: jobs[idx].id,
+                        clientName: jobs[idx].name,
+                        gender: jobs[idx].gender,
+                        contact: jobs[idx].phone,
+                        address: jobs[idx].address,
+                        vehicle: `${jobs[idx].brand} ${jobs[idx].vname}`,
+                        plate: jobs[idx].plate,
+                        fuel: jobs[idx].fuel,
+                        transmission: jobs[idx].trans,
+                        category: jobs[idx].category,
+                        request: jobs[idx].request,
+                        billing: jobs[idx].billing || null,
+                        partsBreakdown: partsBreakdown,
+                        completedAt: now.getTime(),
+                        completedDate: d,
+                        completedTime: t
+                    });
+                    saveCompletedLogs(completedLogs);
+                }
+
+                saveJobs(jobs); 
+                renderTable(); 
+                updateStats();
+                refreshPartsTabAccess();
+                if(ns !== 'In Progress') switchTab('details');
+                
+                document.getElementById('statusMsg').innerText = `${jobs[idx].id}: ${cs} -> ${ns}`;
+                document.getElementById('statusTime').innerText = `Updated on ${d} at ${t}`;
+                document.getElementById('statusUpdateModal').classList.remove('hidden');
+            }
+            closeViewModal();
+        }
+
+        function submitJobOrder() {
+            const f = document.getElementById('joForm');
+            if(f.checkValidity()) {
+                const id = "JO-26-" + Math.floor(1000 + Math.random() * 9000);
+                const now = new Date();
+                const d = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+                const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const obj = {
+                    id: id, name: f.f_name.value, gender: f.f_gender.value, phone: f.f_phone.value,
+                    address: f.f_address.value, brand: f.f_brand.value,
+                    vname: f.f_vname.value, plate: f.f_plate.value,
+                    fuel: f.f_fuel.value, trans: f.f_trans.value, status: "Pending",
+                    category: f.f_cat.value,
+                    request: f.f_request.value, timestamp: now.getTime(),
+                    history: [{ event: "Job Order Created", status: "Pending", date: d, time: t, ts: now.getTime() }]
+                };
+                let jobs = getJobs(); jobs.push(obj); saveJobs(jobs);
+                document.getElementById('successId').innerText = id;
+                closeJoModal(); document.getElementById('successModal').classList.remove('hidden');
+            } else { f.reportValidity(); }
+        }
+
+        function confirmSuccess() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('joForm').reset();
+            renderTable(); updateStats();
+        }
+    </script>
+</body>
+</html>

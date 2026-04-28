@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenSan Cars - Billing</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .sidebar { background-color: #ffffff; border-right: 2px solid #cbd5e1; width: 16rem; flex-shrink: 0; min-height: 100vh; display: flex; flex-direction: column; }
+        .sidebar-item { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.8125rem; font-weight: 600; transition: all 0.2s; color: #64748b; text-decoration: none; border: 1px solid transparent; }
+        .sidebar-item:hover { background-color: #f8fafc; color: #0f172a; border-color: #e2e8f0; }
+        .sidebar-item.active { background-color: #f1f5f9; color: #0f172a; border-color: #cbd5e1; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+        .nav-header { height: 4.5rem; display: flex; align-items: center; border-bottom: 2px solid #cbd5e1; padding: 0 1.5rem; flex-shrink: 0; }
+        .card { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.15); backdrop-filter: blur(12px); }
+        .input-label { display: block; font-size: 0.70rem; font-weight: 800; color: #475569; margin-bottom: 0.375rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .input-base { width: 100%; padding: 0.625rem 0.875rem; font-size: 0.875rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; transition: all 0.2s; }
+        .input-base:focus { outline: none; border-color: #0f172a; box-shadow: 0 0 0 3px #f1f5f9; }
+        
+        .modal-content { background-color: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 1.25rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); width: 100%; max-width: 32rem; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-[#18181b] flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="nav-header flex items-center"><span class="font-bold tracking-tighter text-base uppercase text-[#ef4444]">GenSan Cars</span></div>
+        <div class="flex-1 px-4 py-6 space-y-6">
+            <!-- Operations Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Operations</p>
+                <div class="space-y-1">
+                    <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+                    <a href="joborder.html" class="sidebar-item">Job Orders</a>
+                    <a href="inventory.html" class="sidebar-item">Inventory</a>
+                </div>
+            </div>
+            <!-- Records Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Records</p>
+                <div class="space-y-1">
+                    <a href="logs.html" class="sidebar-item">Logs</a>
+                    <a href="clientdetails.html" class="sidebar-item">Client Details</a>
+                </div>
+            </div>
+            <!-- Finance Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Finance</p>
+                <div class="space-y-1">
+                    <a href="billing.html" class="sidebar-item active">Billing</a>
+                </div>
+            </div>
+        </div>
+        <div class="p-6 border-t-2 border-slate-200 bg-slate-50/50">
+            <div class="flex items-center gap-3 mb-4 p-2 border-2 border-slate-200 rounded-xl bg-white shadow-sm">
+                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border-2 border-slate-200">JD</div>
+                <div class="flex-1 text-xs"><p class="font-bold text-slate-900">John Doe</p><p class="text-slate-500 font-medium tracking-tight">System Admin</p></div>
+            </div>
+            <button onclick="openLogoutModal()" class="sidebar-item w-full text-red-600 border-red-200 bg-red-50 hover:bg-red-100 hover:border-red-300 text-left">Logout</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-16 flex items-center px-8 bg-white border-b-2 border-cbd5e1 shrink-0">
+            <h1 class="text-xs font-bold tracking-widest uppercase opacity-40">Financial Settlement Module</h1>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 bg-[#fafafa] space-y-8">
+            <div class="flex items-center justify-between">
+                <div class="space-y-1">
+                    <h2 class="text-sm font-black uppercase text-slate-900">Billing Queue</h2>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Awaiting Invoice Creation</p>
+                </div>
+                <div class="px-4 py-2 bg-red-50 border-2 border-red-100 rounded-xl">
+                    <p class="text-[9px] font-black text-red-400 uppercase mb-0.5">Pending Invoices</p>
+                    <p id="billingCount" class="text-xl font-black text-red-600 tracking-tighter">00</p>
+                </div>
+            </div>
+
+            <div class="card p-0 overflow-hidden shadow-sm border-slate-300">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-50 border-b-2 border-slate-200 text-[10px] uppercase font-bold text-slate-500">
+                            <th class="px-6 py-4">Ref ID</th>
+                            <th class="px-6 py-4">Customer</th>
+                            <th class="px-6 py-4">Service Performed</th>
+                            <th class="px-6 py-4 text-right pr-6">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billingList" class="divide-y divide-slate-200 bg-white">
+                        <!-- Table filtered for status 'Billing' -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- BILLING CALCULATION MODAL -->
+    <div id="billModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="modal-content">
+            <div class="p-6 border-b flex justify-between items-center bg-white shrink-0">
+                <h2 class="text-xs font-black uppercase text-slate-700">Invoice Statement Creation</h2>
+                <button onclick="closeBillModal()" class="text-slate-400 hover:text-slate-900"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+            </div>
+            <div class="p-8 space-y-6 overflow-y-auto bg-slate-50/40">
+                <div class="p-5 bg-white border border-slate-200 rounded-2xl">
+                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Client Reference</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-[9px] font-black text-slate-400 uppercase">Customer</p>
+                            <p id="b_customer" class="text-base font-black text-slate-900 tracking-tight mt-1"></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[9px] font-black text-slate-400 uppercase">Job ID</p>
+                            <p id="b_id" class="text-xs font-black text-slate-700 mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-white border border-slate-200 rounded-2xl space-y-4">
+                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Billing Breakdown</p>
+                    <div>
+                        <label class="input-label">Labor & Expertise Cost</label>
+                        <input id="l_cost" type="number" step="0.01" class="input-base" placeholder="0.00" oninput="calculateTotal()">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="input-label !mb-0">Parts & Materials Cost</label>
+                            <button type="button" onclick="openPartsProcurementModal()" class="text-[9px] font-black uppercase text-slate-600 border border-slate-300 rounded px-2 py-1 hover:bg-slate-100 transition-all">
+                                Parts Procurement
+                            </button>
+                        </div>
+                        <input id="p_cost" type="number" step="0.01" class="input-base bg-slate-100 text-slate-600" placeholder="0.00" readonly>
+                    </div>
+                    <div>
+                        <label class="input-label">Applied Discount (Optional)</label>
+                        <input id="d_cost" type="number" step="0.01" class="input-base" placeholder="0.00" oninput="calculateTotal()">
+                    </div>
+                </div>
+
+                <div class="p-6 bg-slate-900 rounded-2xl flex items-center justify-between shadow-lg">
+                    <p class="text-xs font-black text-slate-300 uppercase tracking-widest">Grand Total</p>
+                    <p id="g_total" class="text-2xl font-black text-white tracking-tighter">₱ 0.00</p>
+                </div>
+            </div>
+            <div class="p-6 border-t bg-slate-50 flex justify-end gap-3 shrink-0">
+                <button onclick="closeBillModal()" class="px-6 py-2 text-[10px] font-black border-2 border-slate-200 rounded-xl uppercase">Cancel</button>
+                <button onclick="confirmBilling()" class="px-10 py-2 text-[10px] font-black bg-red-600 text-white rounded-xl uppercase shadow-lg hover:bg-red-700 transition-all">Proceed to Releasing</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PARTS PROCUREMENT MODAL (READ-ONLY) -->
+    <div id="partsProcurementModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border border-slate-200 rounded-xl w-full max-w-3xl shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="text-xs font-black uppercase text-slate-700">Parts Procurement Details</h2>
+                <button onclick="closePartsProcurementModal()" class="text-slate-400 hover:text-slate-900">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5">
+                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
+                                <th class="px-4 py-3">Timestamp</th>
+                                <th class="px-4 py-3">Product Name</th>
+                                <th class="px-4 py-3 text-right">Price</th>
+                                <th class="px-4 py-3 text-center">Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody id="partsProcurementList" class="divide-y divide-slate-200 bg-white">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200 bg-slate-50 text-right">
+                <button onclick="closePartsProcurementModal()" class="px-5 py-2 text-[10px] font-black border border-slate-300 rounded-lg uppercase hover:bg-white">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BILLING SUCCESS MODAL -->
+    <div id="billingSuccessModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-8 shadow-2xl">
+            <div class="flex items-start gap-4 mb-6">
+                <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center border border-emerald-100 shrink-0">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-600 mb-1">Billing Complete</p>
+                    <h3 class="text-xl font-black text-slate-900 leading-tight">Ready For Releasing</h3>
+                    <p class="text-xs text-slate-500 mt-1">Invoice has been finalized and forwarded to releasing stage.</p>
+                </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6">
+                <p id="billingSuccessMsg" class="text-sm font-black text-slate-900 uppercase tracking-tight mb-2"></p>
+                <p id="billingSuccessTime" class="text-[11px] text-slate-500 font-bold"></p>
+            </div>
+            <button onclick="closeBillingSuccessModal()" class="w-full py-3 text-[11px] font-black bg-slate-900 text-white rounded-xl uppercase tracking-widest hover:bg-black transition-all">Close</button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="logoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4"><div class="bg-white border-2 border-slate-200 rounded-xl w-full max-w-sm p-8 text-center shadow-2xl tracking-tighter"><h2 class="text-base font-bold uppercase mb-8">Confirm Logout?</h2><div class="flex gap-2"><button onclick="closeLogoutModal()" class="flex-1 py-3 text-xs font-bold border-2 rounded uppercase">Cancel</button><button onclick="window.location.href='index.html'" class="flex-1 py-3 text-xs font-bold bg-[#18181b] text-white rounded-xl uppercase">Logout</button></div></div></div>
+
+    <script>
+        let selectedJo = null;
+
+        window.onload = () => { renderBillingList(); };
+
+        function getJobs() { return JSON.parse(localStorage.getItem('gensan_jobs')) || []; }
+        function saveJobs(jobs) { localStorage.setItem('gensan_jobs', JSON.stringify(jobs)); }
+
+        function renderBillingList() {
+            const jobs = getJobs().filter(j => j.status === 'Billing');
+            const list = document.getElementById('billingList');
+            document.getElementById('billingCount').innerText = jobs.length.toString().padStart(2, '0');
+            list.innerHTML = '';
+
+            if (jobs.length === 0) {
+                list.innerHTML = `<tr><td colspan="4" class="px-6 py-20 text-center text-slate-400 italic text-xs">No active clients in the billing phase.</td></tr>`;
+                return;
+            }
+
+            jobs.forEach(j => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="px-6 py-5 font-black text-sm text-red-600">${j.id}</td>
+                    <td class="px-6 py-5 font-black text-sm uppercase text-slate-900">${j.name}</td>
+                    <td class="px-6 py-5 text-sm text-slate-600 font-semibold uppercase">${j.category} - ${j.vname}</td>
+                    <td class="px-6 py-4 text-right pr-6">
+                        <button onclick="openBillModal('${j.id}')" class="px-5 py-2.5 bg-red-600 text-white text-[10px] font-black rounded-lg uppercase tracking-widest shadow hover:bg-red-700">Proceed to Bill</button>
+                    </td>
+                `;
+                list.appendChild(tr);
+            });
+        }
+
+        function openBillModal(id) {
+            selectedJo = id;
+            const j = getJobs().find(x => x.id === id);
+            
+            // Calculate parts total with quantity
+            let partsTotal = 0;
+            if(j.parts) {
+                j.parts.forEach(p => {
+                    partsTotal += (p.price || 0) * (p.qty || 1);
+                });
+            }
+
+            document.getElementById('b_customer').innerText = j.name;
+            document.getElementById('b_id').innerText = j.id;
+            document.getElementById('l_cost').value = '';
+            document.getElementById('p_cost').value = partsTotal;
+            document.getElementById('d_cost').value = '';
+            
+            document.getElementById('billModal').classList.remove('hidden');
+            calculateTotal();
+        }
+
+        function closeBillModal() { document.getElementById('billModal').classList.add('hidden'); }
+
+        function calculateTotal() {
+            const l = parseFloat(document.getElementById('l_cost').value) || 0;
+            const p = parseFloat(document.getElementById('p_cost').value) || 0;
+            const d = parseFloat(document.getElementById('d_cost').value) || 0;
+            const total = (l + p) - d;
+            document.getElementById('g_total').innerText = `₱ ${total.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+        }
+
+        function formatTimestamp(ts) {
+            if(!ts) return '--';
+            const date = new Date(ts);
+            const dateStr = date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+            const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return `${dateStr} ${timeStr}`;
+        }
+
+        function openPartsProcurementModal() {
+            if(!selectedJo) { return; }
+            const jobs = getJobs();
+            const job = jobs.find(j => j.id === selectedJo);
+            const list = document.getElementById('partsProcurementList');
+            list.innerHTML = '';
+
+            const parts = (job && job.parts) ? job.parts : [];
+            if(parts.length === 0) {
+                list.innerHTML = `<tr><td colspan="4" class="px-4 py-10 text-center text-slate-400 italic text-xs">No parts records found.</td></tr>`;
+            } else {
+                parts.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50';
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 text-[11px] font-medium text-slate-500">${formatTimestamp(p.ts)}</td>
+                        <td class="px-4 py-3 text-xs font-bold uppercase text-slate-900">${p.name || '-'}</td>
+                        <td class="px-4 py-3 text-xs font-bold text-slate-700 text-right">₱ ${(p.price || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                        <td class="px-4 py-3 text-xs font-bold text-slate-700 text-center">${p.qty || 1}</td>
+                    `;
+                    list.appendChild(tr);
+                });
+            }
+
+            document.getElementById('partsProcurementModal').classList.remove('hidden');
+        }
+
+        function closePartsProcurementModal() {
+            document.getElementById('partsProcurementModal').classList.add('hidden');
+        }
+
+        function confirmBilling() {
+            const l = parseFloat(document.getElementById('l_cost').value) || 0;
+            const p = parseFloat(document.getElementById('p_cost').value) || 0;
+            const d = parseFloat(document.getElementById('d_cost').value) || 0;
+            const total = (l + p) - d;
+
+            if (total <= 0) { alert("Invalid settlement total."); return; }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            let jobs = getJobs();
+            const idx = jobs.findIndex(j => j.id === selectedJo);
+            if(idx !== -1) {
+                jobs[idx].status = 'For Releasing';
+                jobs[idx].billing = { labor: l, parts: p, discount: d, total: total, date: dateStr };
+                if(!jobs[idx].history) jobs[idx].history = [];
+                jobs[idx].history.push({
+                    event: "Job Order Invoiced",
+                    status: "For Releasing",
+                    date: dateStr,
+                    time: timeStr,
+                    ts: now.getTime()
+                });
+                saveJobs(jobs);
+                closeBillModal();
+                renderBillingList();
+                showBillingSuccessModal(jobs[idx], dateStr, timeStr);
+            }
+        }
+
+        function openLogoutModal() { document.getElementById('logoutModal').classList.remove('hidden'); }
+        function closeLogoutModal() { document.getElementById('logoutModal').classList.add('hidden'); }
+        function closeBillingSuccessModal() { document.getElementById('billingSuccessModal').classList.add('hidden'); }
+
+        function showBillingSuccessModal(job, dateStr, timeStr) {
+            document.getElementById('billingSuccessMsg').innerText = `${job.id}: Billing -> For Releasing`;
+            document.getElementById('billingSuccessTime').innerText = `Updated on ${dateStr} at ${timeStr}`;
+            document.getElementById('billingSuccessModal').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

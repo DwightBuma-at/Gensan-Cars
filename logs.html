@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenSan Cars - Logs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .sidebar { background-color: #ffffff; border-right: 2px solid #cbd5e1; width: 16rem; flex-shrink: 0; min-height: 100vh; display: flex; flex-direction: column; }
+        .sidebar-item { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.8125rem; font-weight: 600; transition: all 0.2s; color: #64748b; text-decoration: none; border: 1px solid transparent; }
+        .sidebar-item:hover { background-color: #f8fafc; color: #0f172a; border-color: #e2e8f0; }
+        .sidebar-item.active { background-color: #f1f5f9; color: #0f172a; border-color: #cbd5e1; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+        .nav-header { height: 4.5rem; display: flex; align-items: center; border-bottom: 2px solid #cbd5e1; padding: 0 1.5rem; flex-shrink: 0; }
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.15); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-[#18181b] flex overflow-hidden">
+    <aside class="sidebar">
+        <div class="nav-header flex items-center"><span class="font-bold tracking-tighter text-base uppercase text-[#ef4444]">GenSan Cars</span></div>
+        <div class="flex-1 px-4 py-6 space-y-6">
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Operations</p>
+                <div class="space-y-1">
+                    <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+                    <a href="joborder.html" class="sidebar-item">Job Orders</a>
+                    <a href="inventory.html" class="sidebar-item">Inventory</a>
+                </div>
+            </div>
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Records</p>
+                <div class="space-y-1">
+                    <a href="logs.html" class="sidebar-item active">Logs</a>
+                    <a href="clientdetails.html" class="sidebar-item">Client Details</a>
+                </div>
+            </div>
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Finance</p>
+                <div class="space-y-1">
+                    <a href="billing.html" class="sidebar-item">Billing</a>
+                </div>
+            </div>
+        </div>
+        <div class="p-6 border-t-2 border-slate-200 bg-slate-50/50">
+            <div class="flex items-center gap-3 mb-4 p-2 border-2 border-slate-200 rounded-xl bg-white shadow-sm">
+                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border-2 border-slate-200">JD</div>
+                <div class="flex-1 text-xs"><p class="font-bold text-slate-900">John Doe</p><p class="text-slate-500 font-medium tracking-tight">System Admin</p></div>
+            </div>
+            <button onclick="openLogoutModal()" class="sidebar-item w-full text-red-600 border-red-200 bg-red-50 hover:bg-red-100 hover:border-red-300 text-left">Logout</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-16 flex items-center px-8 bg-white border-b-2 border-cbd5e1 shrink-0">
+            <h1 class="text-xs font-bold tracking-widest uppercase opacity-40">System Logs</h1>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 space-y-6">
+            <div class="flex flex-wrap gap-2">
+                <button id="tabCompleted" onclick="switchLogTab('completed')" class="px-4 py-2 text-[10px] font-black uppercase rounded-lg border-2 border-slate-900 bg-slate-900 text-white">Completed Transactions</button>
+                <button id="tabVoid" onclick="switchLogTab('void')" class="px-4 py-2 text-[10px] font-black uppercase rounded-lg border-2 border-slate-200 text-slate-600">Void Logs</button>
+                <button id="tabInventory" onclick="switchLogTab('inventory')" class="px-4 py-2 text-[10px] font-black uppercase rounded-lg border-2 border-slate-200 text-slate-600">Inventory Logs</button>
+            </div>
+
+            <div id="sectionCompleted" class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
+                            <th class="px-4 py-3">Timestamp</th>
+                            <th class="px-4 py-3">Job ID</th>
+                            <th class="px-4 py-3">Client</th>
+                            <th class="px-4 py-3">Vehicle</th>
+                            <th class="px-4 py-3 text-right">Total Bill</th>
+                            <th class="px-4 py-3 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="completedLogsList" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+            </div>
+
+            <div id="sectionVoid" class="hidden bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
+                            <th class="px-4 py-3">Timestamp</th>
+                            <th class="px-4 py-3">Job ID</th>
+                            <th class="px-4 py-3">Client</th>
+                            <th class="px-4 py-3">Item</th>
+                            <th class="px-4 py-3 text-center">Qty</th>
+                            <th class="px-4 py-3 text-right">Unit Price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="voidLogsList" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+            </div>
+
+            <div id="sectionInventory" class="hidden bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
+                            <th class="px-4 py-3">Timestamp</th>
+                            <th class="px-4 py-3">Type</th>
+                            <th class="px-4 py-3">Item</th>
+                            <th class="px-4 py-3 text-center">Qty</th>
+                            <th class="px-4 py-3 text-center">Before</th>
+                            <th class="px-4 py-3 text-center">After</th>
+                            <th class="px-4 py-3">Client Name</th>
+                            <th class="px-4 py-3">Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryLogsList" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="logoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border rounded-xl w-full max-w-sm p-8 text-center shadow-2xl tracking-tighter">
+            <h2 class="text-base font-bold uppercase mb-8">Confirm Logout?</h2>
+            <div class="flex gap-2">
+                <button onclick="closeLogoutModal()" class="flex-1 py-3 text-xs font-bold border rounded uppercase">Cancel</button>
+                <button onclick="window.location.href='index.html'" class="flex-1 py-3 text-xs font-bold bg-[#18181b] text-white rounded uppercase">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="completedDetailsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="text-xs font-black uppercase text-slate-700">Completed Transaction Details</h2>
+                <button onclick="closeCompletedDetailsModal()" class="text-slate-400 hover:text-slate-900">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6 max-h-[75vh] overflow-y-auto bg-slate-50/50">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-xl p-4">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Client Details</p>
+                        <div class="space-y-2 text-xs">
+                            <p><span class="font-black text-slate-500 uppercase">Name:</span> <span id="cd_client_name" class="text-slate-900 font-semibold"></span></p>
+                            <p><span class="font-black text-slate-500 uppercase">Gender:</span> <span id="cd_gender" class="text-slate-900 font-semibold"></span></p>
+                            <p><span class="font-black text-slate-500 uppercase">Contact:</span> <span id="cd_contact" class="text-slate-900 font-semibold"></span></p>
+                            <p><span class="font-black text-slate-500 uppercase">Address:</span> <span id="cd_address" class="text-slate-900 font-semibold"></span></p>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-4">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Vehicle Details</p>
+                        <div class="space-y-2 text-xs">
+                            <p><span class="font-black text-slate-500 uppercase">Vehicle:</span> <span id="cd_vehicle" class="text-slate-900 font-semibold"></span></p>
+                            <p><span class="font-black text-slate-500 uppercase">Plate:</span> <span id="cd_plate" class="text-slate-900 font-semibold"></span></p>
+                            <p><span class="font-black text-slate-500 uppercase">Fuel:</span> <span id="cd_fuel" class="text-slate-900 font-semibold"></span></p>
+                            <p><span class="font-black text-slate-500 uppercase">Transmission:</span> <span id="cd_trans" class="text-slate-900 font-semibold"></span></p>
+                            <p><span class="font-black text-slate-500 uppercase">Category:</span> <span id="cd_category" class="text-slate-900 font-semibold"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-4">
+                    <p id="cd_date_heading" class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Date Transaction</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <p><span class="font-black text-slate-500 uppercase">Timestamp:</span> <span id="cd_timestamp" class="text-slate-900 font-semibold"></span></p>
+                        <p><span class="font-black text-slate-500 uppercase">Job ID:</span> <span id="cd_job_id" class="text-slate-900 font-semibold"></span></p>
+                        <p><span class="font-black text-slate-500 uppercase">Labor:</span> <span id="cd_labor" class="text-slate-900 font-semibold"></span></p>
+                        <p><span class="font-black text-slate-500 uppercase">Parts Subtotal:</span> <span id="cd_parts" class="text-slate-900 font-semibold"></span></p>
+                        <p><span class="font-black text-slate-500 uppercase">Discount:</span> <span id="cd_discount" class="text-slate-900 font-semibold"></span></p>
+                        <p><span class="font-black text-slate-500 uppercase">Total Bill:</span> <span id="cd_total" class="text-slate-900 font-black"></span></p>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-slate-100 text-xs">
+                        <p><span class="font-black text-slate-500 uppercase">Service Request:</span> <span id="cd_request" class="text-slate-800 font-medium"></span></p>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-slate-100 text-xs">
+                        <p class="font-black text-slate-500 uppercase mb-2">In-progress Parts Procurements</p>
+                        <div id="cd_procurements" class="space-y-1 text-slate-800 font-medium"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200 bg-white flex items-center justify-end gap-2">
+                <button onclick="downloadReceiptPdf()" class="px-5 py-2 text-[10px] font-black bg-slate-900 text-white rounded-lg uppercase hover:bg-black">Print Receipt</button>
+                <button onclick="closeCompletedDetailsModal()" class="px-5 py-2 text-[10px] font-black border border-slate-300 rounded-lg uppercase hover:bg-slate-50">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLogoutModal() { document.getElementById('logoutModal').classList.remove('hidden'); }
+        function closeLogoutModal() { document.getElementById('logoutModal').classList.add('hidden'); }
+
+        function formatTimestamp(ts) {
+            if(!ts) return '--';
+            const date = new Date(ts);
+            const dateStr = date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+            const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return `${dateStr} ${timeStr}`;
+        }
+
+        function formatShortDate(ts) {
+            if(!ts) return '--';
+            return new Date(ts).toLocaleDateString();
+        }
+
+        function getCompletedLogs() { return JSON.parse(localStorage.getItem('gensan_completed_logs')) || []; }
+        function getVoidLogs() { return JSON.parse(localStorage.getItem('gensan_void_logs')) || []; }
+        function getInventoryLogs() { return JSON.parse(localStorage.getItem('gensan_inventory_logs')) || []; }
+        let completedLogCache = [];
+        let selectedCompletedLog = null;
+
+        function formatCurrency(n) {
+            return `₱ ${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+        }
+
+        function formatCurrencyPlain(n) {
+            return `PHP ${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+        }
+
+        function renderCompletedLogs() {
+            const logs = getCompletedLogs().slice().sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+            completedLogCache = logs;
+            const t = document.getElementById('completedLogsList');
+            t.innerHTML = '';
+            if(logs.length === 0) {
+                t.innerHTML = `<tr><td colspan="6" class="px-4 py-12 text-center text-slate-400 italic text-xs">No completed transaction logs found.</td></tr>`;
+                return;
+            }
+            logs.forEach((l, idx) => {
+                const total = l.billing && typeof l.billing.total === 'number' ? l.billing.total : 0;
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-[11px] font-medium text-slate-500">${formatTimestamp(l.completedAt)}</td>
+                    <td class="px-4 py-3 text-xs font-black text-slate-700">${l.jobId || '-'}</td>
+                    <td class="px-4 py-3 text-xs font-bold uppercase text-slate-900">${l.clientName || '-'}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${l.vehicle || '-'}</td>
+                    <td class="px-4 py-3 text-xs font-black text-right text-slate-900">${formatCurrency(total)}</td>
+                    <td class="px-4 py-3 text-center"><button onclick="openCompletedDetailsModal(${idx})" class="text-[10px] font-black text-red-600 hover:underline uppercase">View Details</button></td>
+                `;
+                t.appendChild(tr);
+            });
+        }
+
+        function openCompletedDetailsModal(index) {
+            const l = completedLogCache[index];
+            if(!l) return;
+            const bill = l.billing || {};
+            selectedCompletedLog = l;
+            const labor = Number(bill.labor || 0);
+            const discount = Number(bill.discount || 0);
+
+            document.getElementById('cd_client_name').innerText = l.clientName || '-';
+            document.getElementById('cd_gender').innerText = l.gender || '-';
+            document.getElementById('cd_contact').innerText = l.contact || '-';
+            document.getElementById('cd_address').innerText = l.address || '-';
+
+            document.getElementById('cd_vehicle').innerText = l.vehicle || '-';
+            document.getElementById('cd_plate').innerText = l.plate || '-';
+            document.getElementById('cd_fuel').innerText = l.fuel || '-';
+            document.getElementById('cd_trans').innerText = l.transmission || '-';
+            document.getElementById('cd_category').innerText = l.category || '-';
+
+            document.getElementById('cd_date_heading').innerText = `${formatShortDate(l.completedAt)} TRANSACTION`;
+            document.getElementById('cd_timestamp').innerText = formatTimestamp(l.completedAt);
+            document.getElementById('cd_job_id').innerText = l.jobId || '-';
+            document.getElementById('cd_labor').innerText = formatCurrency(labor);
+            document.getElementById('cd_total').innerText = formatCurrency(bill.total);
+            document.getElementById('cd_request').innerText = l.request || '-';
+            const parts = l.partsBreakdown || [];
+            let partsSubtotal = 0;
+            if(parts.length === 0) {
+                partsSubtotal = Number(bill.parts || 0);
+            } else {
+                parts.forEach(p => {
+                    const sub = Number(p.subtotal || ((p.unitPrice || 0) * (p.qty || 1)));
+                    partsSubtotal += sub;
+                });
+            }
+            document.getElementById('cd_parts').innerText = formatCurrency(partsSubtotal);
+            document.getElementById('cd_discount').innerText = formatCurrency(discount);
+            const procurementContainer = document.getElementById('cd_procurements');
+            procurementContainer.innerHTML = '';
+            if(parts.length === 0) {
+                procurementContainer.innerHTML = `<p class="text-slate-500 italic">No parts procurement items.</p>`;
+            } else {
+                parts.forEach(p => {
+                    const sub = Number(p.subtotal || ((p.unitPrice || 0) * (p.qty || 1)));
+                    const line = document.createElement('p');
+                    line.innerText = `${p.name} | Qty: ${p.qty || 1} | Total: ${formatCurrency(sub)}`;
+                    procurementContainer.appendChild(line);
+                });
+            }
+
+            document.getElementById('completedDetailsModal').classList.remove('hidden');
+        }
+
+        function closeCompletedDetailsModal() {
+            document.getElementById('completedDetailsModal').classList.add('hidden');
+            selectedCompletedLog = null;
+        }
+
+        function downloadReceiptPdf() {
+            if(!selectedCompletedLog || !window.jspdf) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const l = selectedCompletedLog;
+            const b = l.billing || {};
+            const parts = l.partsBreakdown || [];
+
+            let y = 16;
+            const nl = (n = 6) => { y += n; };
+            const text = (label, value = '') => {
+                doc.setFont('helvetica', 'bold');
+                doc.text(label, 14, y);
+                doc.setFont('helvetica', 'normal');
+                doc.text(String(value), 62, y);
+                nl();
+            };
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(16);
+            doc.text('GenSan Cars - Receipt', 14, y);
+            nl(8);
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`${formatShortDate(l.completedAt)} Transaction`, 14, y);
+            nl(8);
+
+            doc.setDrawColor(220);
+            doc.line(14, y, 196, y);
+            nl(7);
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Client Details', 14, y);
+            nl(6);
+            doc.setFontSize(10);
+            text('Name', l.clientName || '-');
+            text('Gender', l.gender || '-');
+            text('Contact', l.contact || '-');
+            text('Address', l.address || '-');
+            nl(2);
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Vehicle Details', 14, y);
+            nl(6);
+            doc.setFontSize(10);
+            text('Vehicle', l.vehicle || '-');
+            text('Plate', l.plate || '-');
+            text('Fuel', l.fuel || '-');
+            text('Transmission', l.transmission || '-');
+            text('Category', l.category || '-');
+            nl(2);
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Transaction Breakdown', 14, y);
+            nl(6);
+            doc.setFontSize(10);
+            text('Job ID', l.jobId || '-');
+            text('Timestamp', formatTimestamp(l.completedAt));
+            text('Labor', formatCurrencyPlain(b.labor));
+            text('Parts', formatCurrencyPlain(b.parts));
+            text('Discount', formatCurrencyPlain(b.discount));
+            text('Total Bill', formatCurrencyPlain(b.total));
+            nl(2);
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Parts Breakdown', 14, y);
+            nl(6);
+            doc.setFont('helvetica', 'normal');
+            if(parts.length === 0) {
+                doc.text('No parts listed in this transaction.', 14, y);
+                nl();
+            } else {
+                parts.forEach(p => {
+                    const line = `${p.qty}x ${p.name} @ ${formatCurrencyPlain(p.unitPrice)} = ${formatCurrencyPlain(p.subtotal)}`;
+                    const wrapped = doc.splitTextToSize(line, 178);
+                    doc.text(wrapped, 14, y);
+                    nl(6 * wrapped.length);
+                });
+            }
+
+            nl(4);
+            doc.setDrawColor(220);
+            doc.line(14, y, 196, y);
+            nl(7);
+            doc.setFontSize(9);
+            doc.setTextColor(110);
+            doc.text('Generated from GenSan Cars System Logs', 14, y);
+
+            doc.save(`Receipt-${l.jobId || 'transaction'}.pdf`);
+        }
+
+        function renderVoidLogs() {
+            const logs = getVoidLogs().slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const t = document.getElementById('voidLogsList');
+            t.innerHTML = '';
+            if(logs.length === 0) {
+                t.innerHTML = `<tr><td colspan="6" class="px-4 py-12 text-center text-slate-400 italic text-xs">No void logs found.</td></tr>`;
+                return;
+            }
+            logs.forEach(l => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-[11px] font-medium text-slate-500">${formatTimestamp(l.timestamp)}</td>
+                    <td class="px-4 py-3 text-xs font-black text-slate-700">${l.jobId || '-'}</td>
+                    <td class="px-4 py-3 text-xs font-bold uppercase text-slate-900">${l.clientName || '-'}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600 uppercase">${l.itemName || '-'}</td>
+                    <td class="px-4 py-3 text-xs font-bold text-center text-slate-700">${l.qty || 1}</td>
+                    <td class="px-4 py-3 text-xs font-bold text-right text-slate-800">₱ ${Number(l.unitPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                `;
+                t.appendChild(tr);
+            });
+        }
+
+        function renderInventoryLogs() {
+            const logs = getInventoryLogs().slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const t = document.getElementById('inventoryLogsList');
+            t.innerHTML = '';
+            if(logs.length === 0) {
+                t.innerHTML = `<tr><td colspan="8" class="px-4 py-12 text-center text-slate-400 italic text-xs">No inventory logs found.</td></tr>`;
+                return;
+            }
+            logs.forEach(l => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-[11px] font-medium text-slate-500">${formatTimestamp(l.timestamp)}</td>
+                    <td class="px-4 py-3 text-xs font-black text-slate-700">${l.type || '-'}</td>
+                    <td class="px-4 py-3 text-xs font-bold uppercase text-slate-900">${l.itemName || '-'}</td>
+                    <td class="px-4 py-3 text-xs font-bold text-center text-slate-700">${l.qty || 0}</td>
+                    <td class="px-4 py-3 text-xs text-center text-slate-600">${l.beforeStock ?? '-'}</td>
+                    <td class="px-4 py-3 text-xs text-center text-slate-600">${l.afterStock ?? '-'}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600 uppercase">${l.clientName || '-'}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${l.jobId || '-'}</td>
+                `;
+                t.appendChild(tr);
+            });
+        }
+
+        function setTabButtonState(activeId) {
+            ['tabCompleted', 'tabVoid', 'tabInventory'].forEach(id => {
+                const btn = document.getElementById(id);
+                if(id === activeId) {
+                    btn.classList.add('border-slate-900', 'bg-slate-900', 'text-white');
+                    btn.classList.remove('border-slate-200', 'text-slate-600');
+                } else {
+                    btn.classList.remove('border-slate-900', 'bg-slate-900', 'text-white');
+                    btn.classList.add('border-slate-200', 'text-slate-600');
+                }
+            });
+        }
+
+        function switchLogTab(tab) {
+            document.getElementById('sectionCompleted').classList.toggle('hidden', tab !== 'completed');
+            document.getElementById('sectionVoid').classList.toggle('hidden', tab !== 'void');
+            document.getElementById('sectionInventory').classList.toggle('hidden', tab !== 'inventory');
+
+            if(tab === 'completed') setTabButtonState('tabCompleted');
+            if(tab === 'void') setTabButtonState('tabVoid');
+            if(tab === 'inventory') setTabButtonState('tabInventory');
+        }
+
+        window.onload = () => {
+            renderCompletedLogs();
+            renderVoidLogs();
+            renderInventoryLogs();
+            switchLogTab('completed');
+        };
+    </script>
+</body>
+</html>

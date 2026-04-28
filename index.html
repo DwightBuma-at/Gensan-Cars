@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - GenSan Cars</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        
+        .glass-overlay {
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(8px);
+        }
+
+        .red-gradient {
+            background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+        }
+
+        .fancy-input {
+            transition: all 0.2s ease-in-out;
+            border: 1px solid #e5e7eb;
+        }
+
+        .fancy-input:focus {
+            transform: translateY(-1px);
+            border-color: #dc2626;
+            box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.1), 0 2px 4px -1px rgba(220, 38, 38, 0.06);
+        }
+
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex selection:bg-red-100 selection:text-red-900">
+
+    <!-- Left Side: Visual/Branding (Hidden on small screens) -->
+    <div class="hidden lg:flex lg:w-1/2 red-gradient items-center justify-center p-12 relative overflow-hidden">
+        <div class="z-10 text-white max-w-lg">
+            <h2 class="text-5xl font-bold mb-6 leading-tight">Elevate Your Drive with GenSan Cars</h2>
+            <p class="text-red-50 opacity-90 text-xl font-light">Experience the finest selection of premium vehicles with world-class service tailored for you.</p>
+        </div>
+        
+        <!-- Decorative Circle -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-white opacity-10 rounded-full"></div>
+        <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-black opacity-10 rounded-full"></div>
+    </div>
+
+    <!-- Right Side: Login Form -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white">
+        <div class="w-full max-w-md">
+            
+            <div class="mb-10">
+                <div class="w-12 h-12 bg-red-600 rounded-xl mb-6 flex items-center justify-center shadow-lg shadow-red-200">
+                    <svg class="text-white w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome back</h1>
+                <p class="text-gray-500">Sign in to your GenSan Cars account</p>
+            </div>
+
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                    <input type="text" id="email" required placeholder="admin"
+                           class="fancy-input w-full px-4 py-3 bg-gray-50 rounded-xl focus:outline-none focus:bg-white sm:text-sm">
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="password" class="block text-sm font-semibold text-gray-700">Password</label>
+                        <a href="#" class="text-sm font-medium text-red-600 hover:text-red-500">Forgot password?</a>
+                    </div>
+                    <input type="password" id="password" required placeholder="••••••••"
+                           class="fancy-input w-full px-4 py-3 bg-gray-50 rounded-xl focus:outline-none focus:bg-white sm:text-sm">
+                </div>
+
+                <div class="flex items-center">
+                    <input type="checkbox" id="remember" class="w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500">
+                    <label for="remember" class="ml-2 text-sm text-gray-600">Keep me signed in</label>
+                </div>
+
+                <button type="submit" 
+                        class="btn-hover w-full py-4 bg-red-600 text-white font-bold rounded-xl shadow-lg shadow-red-100 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all">
+                    Sign In
+                </button>
+            </form>
+
+            <p class="mt-8 text-center text-sm text-gray-500">
+                Don't have an account? 
+                <a href="#" class="font-bold text-red-600 hover:text-red-500 underline underline-offset-4">Create account</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = this.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = 'Signing in...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                if (username === 'admin' && password === 'admin123') {
+                    alert('Success! Redirecting you to the dashboard...');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert('Invalid credentials. Use admin / admin123');
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            }, 1200);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenSan Cars - Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .sidebar { background-color: #ffffff; border-right: 2px solid #cbd5e1; width: 16rem; flex-shrink: 0; min-height: 100vh; display: flex; flex-direction: column; }
+        .sidebar-item { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.8125rem; font-weight: 600; transition: all 0.2s; color: #64748b; text-decoration: none; border: 1px solid transparent; }
+        .sidebar-item:hover { background-color: #f8fafc; color: #0f172a; border-color: #e2e8f0; }
+        .sidebar-item.active { background-color: #f1f5f9; color: #0f172a; border-color: #cbd5e1; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+        .nav-header { height: 4.5rem; display: flex; align-items: center; border-bottom: 2px solid #cbd5e1; padding: 0 1.5rem; flex-shrink: 0; }
+        .card { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.15); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-[#18181b] flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="nav-header flex items-center"><span class="font-bold tracking-tighter text-base uppercase text-[#ef4444]">GenSan Cars</span></div>
+        <div class="flex-1 px-4 py-6 space-y-6">
+            <!-- Operations Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Operations</p>
+                <div class="space-y-1">
+                    <a href="dashboard.html" class="sidebar-item active">Dashboard</a>
+                    <a href="joborder.html" class="sidebar-item">Job Orders</a>
+                    <a href="inventory.html" class="sidebar-item">Inventory</a>
+                </div>
+            </div>
+            <!-- Records Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Records</p>
+                <div class="space-y-1">
+                    <a href="logs.html" class="sidebar-item">Logs</a>
+                    <a href="clientdetails.html" class="sidebar-item">Client Details</a>
+                </div>
+            </div>
+            <!-- Finance Department -->
+            <div>
+                <p class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 px-2 mb-3">Finance</p>
+                <div class="space-y-1">
+                    <a href="billing.html" class="sidebar-item">Billing</a>
+                </div>
+            </div>
+        </div>
+        <div class="p-6 border-t-2 border-slate-200 bg-slate-50/50">
+            <div class="flex items-center gap-3 mb-4 p-2 border-2 border-slate-200 rounded-xl bg-white shadow-sm">
+                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border-2 border-slate-200">JD</div>
+                <div class="flex-1 text-xs"><p class="font-bold text-slate-900">John Doe</p><p class="text-slate-500 font-medium tracking-tight">System Admin</p></div>
+            </div>
+            <button onclick="openLogoutModal()" class="sidebar-item w-full text-red-600 border-red-200 bg-red-50 hover:bg-red-100 hover:border-red-300 text-left">Logout</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-16 flex items-center justify-between px-8 bg-white border-b-2 border-cbd5e1 shrink-0">
+            <h1 class="text-xs font-bold tracking-widest uppercase opacity-40">System Reports & Analytics</h1>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div class="card">
+                    <div class="mb-3">
+                        <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500">Job Status Distribution</h2>
+                    </div>
+                    <div class="h-56"><canvas id="statusChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="mb-3">
+                        <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500">Workflow Volume by Stage</h2>
+                    </div>
+                    <div class="h-56"><canvas id="stageBarChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="mb-3">
+                        <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500">Service Category Breakdown</h2>
+                    </div>
+                    <div class="h-56"><canvas id="categoryChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="mb-3">
+                        <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500">Inventory Health</h2>
+                    </div>
+                    <div class="h-56"><canvas id="inventoryHealthChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="mb-3">
+                        <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500">Revenue Snapshot</h2>
+                    </div>
+                    <div class="h-56"><canvas id="revenueChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="mb-3">
+                        <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500">Logs Overview</h2>
+                    </div>
+                    <div class="h-56"><canvas id="logsChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Logout Modal -->
+    <div id="logoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay p-4">
+        <div class="bg-white border rounded-xl w-full max-w-sm p-8 text-center shadow-2xl tracking-tighter">
+            <h2 class="text-base font-bold uppercase mb-8">Confirm Logout?</h2>
+            <div class="flex gap-2"><button onclick="closeLogoutModal()" class="flex-1 py-3 text-xs font-bold border rounded uppercase">Cancel</button><button onclick="window.location.href='index.html'" class="flex-1 py-3 text-xs font-bold bg-[#18181b] text-white rounded uppercase">Logout</button></div>
+        </div>
+    </div>
+
+    <script>
+        function openLogoutModal() { document.getElementById('logoutModal').classList.remove('hidden'); }
+        function closeLogoutModal() { document.getElementById('logoutModal').classList.add('hidden'); }
+
+        let charts = [];
+
+        function createChart(id, config) {
+            const ctx = document.getElementById(id);
+            if (!ctx) return;
+            const c = new Chart(ctx, config);
+            charts.push(c);
+        }
+
+        function clearCharts() {
+            charts.forEach(c => c.destroy());
+            charts = [];
+        }
+
+        // REPORTS + ANALYTICS SYNC
+        window.onload = () => {
+            const jobs = JSON.parse(localStorage.getItem('gensan_jobs')) || [];
+            const inventory = JSON.parse(localStorage.getItem('gensan_inventory')) || [];
+            const completedLogs = JSON.parse(localStorage.getItem('gensan_completed_logs')) || [];
+            const voidLogs = JSON.parse(localStorage.getItem('gensan_void_logs')) || [];
+            const inventoryLogs = JSON.parse(localStorage.getItem('gensan_inventory_logs')) || [];
+
+            const pending = jobs.filter(j => j.status === 'Pending').length;
+            const inProgress = jobs.filter(j => j.status === 'In Progress').length;
+            const billing = jobs.filter(j => j.status === 'Billing').length;
+            const forReleasing = jobs.filter(j => j.status === 'For Releasing').length;
+            const complete = jobs.filter(j => j.status === 'Complete').length;
+
+            const categories = {};
+            jobs.forEach(j => {
+                const key = j.category || 'Uncategorized';
+                categories[key] = (categories[key] || 0) + 1;
+            });
+
+            const inStock = inventory.filter(i => (i.stock || 0) >= 10).length;
+            const lowStock = inventory.filter(i => (i.stock || 0) > 0 && (i.stock || 0) < 10).length;
+            const outStock = inventory.filter(i => (i.stock || 0) === 0).length;
+
+            const totalRevenue = completedLogs.reduce((sum, l) => sum + (l.billing && l.billing.total ? l.billing.total : 0), 0);
+            const avgRevenue = completedLogs.length ? totalRevenue / completedLogs.length : 0;
+
+            const stockInCount = inventoryLogs.filter(l => l.type === 'Stock In').length;
+            const stockOutCount = inventoryLogs.filter(l => l.type === 'Stock Out').length;
+
+            clearCharts();
+
+            createChart('statusChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Billing', 'For Releasing', 'Complete'],
+                    datasets: [{
+                        data: [pending, inProgress, billing, forReleasing, complete],
+                        backgroundColor: ['#94a3b8', '#f59e0b', '#3b82f6', '#22c55e', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            createChart('stageBarChart', {
+                type: 'bar',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Billing', 'For Releasing', 'Complete'],
+                    datasets: [{
+                        label: 'Job Orders',
+                        data: [pending, inProgress, billing, forReleasing, complete],
+                        backgroundColor: ['#cbd5e1', '#fbbf24', '#60a5fa', '#4ade80', '#a78bfa'],
+                        borderRadius: 8
+                    }]
+                },
+                options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }
+            });
+
+            createChart('categoryChart', {
+                type: 'polarArea',
+                data: {
+                    labels: Object.keys(categories).length ? Object.keys(categories) : ['No Data'],
+                    datasets: [{
+                        data: Object.keys(categories).length ? Object.values(categories) : [1],
+                        backgroundColor: ['#ef4444', '#f97316', '#eab308', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899']
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+            });
+
+            createChart('inventoryHealthChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+                    datasets: [{
+                        data: [inStock, lowStock, outStock],
+                        backgroundColor: ['#22c55e', '#f59e0b', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            createChart('revenueChart', {
+                type: 'bar',
+                data: {
+                    labels: ['Total Revenue', 'Average / Transaction'],
+                    datasets: [{
+                        data: [totalRevenue, avgRevenue],
+                        backgroundColor: ['#14b8a6', '#6366f1'],
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => `P ${Number(value).toLocaleString()}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            createChart('logsChart', {
+                type: 'bar',
+                data: {
+                    labels: ['Completed Txn', 'Void Logs', 'Stock In', 'Stock Out'],
+                    datasets: [{
+                        label: 'Log Count',
+                        data: [completedLogs.length, voidLogs.length, stockInCount, stockOutCount],
+                        backgroundColor: ['#8b5cf6', '#ef4444', '#22c55e', '#0ea5e9'],
+                        borderRadius: 8
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+        };
+    </script>
+</body>
+</html>
